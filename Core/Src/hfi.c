@@ -383,8 +383,8 @@ void HD_Init(void)
 	HD_p.error = 0.0f;
 	HD_p.k = 0;
 
-	HD_p.HFI_PLL_p.HFI_PLL_PI.Kp = 50.0f;
-	HD_p.HFI_PLL_p.HFI_PLL_PI.Ki = 2000.0f;
+	HD_p.HFI_PLL_p.HFI_PLL_PI.Kp = 100.0f;  //100  200
+	HD_p.HFI_PLL_p.HFI_PLL_PI.Ki = 1000.0f; //1200  2200
 	HD_p.HFI_PLL_p.HFI_PLL_PI.Integral = 0.0f;
 	HD_p.HFI_PLL_p.HFI_PLL_PI.UpLimitOutput = 1000.0f;
 	HD_p.HFI_PLL_p.HFI_PLL_PI.DownLimitOutput = -1000.0f;

@@ -16,7 +16,7 @@
 ../Core/Src/main.c:643:6:OpenLoop	4	static
 ../Core/Src/main.c:774:6:HTS_Init	4	static
 ../Core/Src/main.c:800:6:From_HFI_To_SMO	32	static
-../Core/Src/main.c:961:6:HAL_ADCEx_InjectedConvCpltCallback	16	static
-../Core/Src/main.c:970:6:Dynamic_Set_Param	16	static
-../Core/Src/main.c:1049:6:SendDataInISR	4	static
-../Core/Src/main.c:1070:6:Error_Handler	4	static,ignoring_inline_asm
+../Core/Src/main.c:962:6:HAL_ADCEx_InjectedConvCpltCallback	16	static
+../Core/Src/main.c:971:6:Dynamic_Set_Param	16	static
+../Core/Src/main.c:1050:6:SendDataInISR	4	static
+../Core/Src/main.c:1071:6:Error_Handler	4	static,ignoring_inline_asm

@@ -233,11 +233,11 @@ int main(void)
 		  }
 		  else if(rx_byte == 0x11)
 		  {
-			  Speed_target += 200.0f;
+			  Speed_target += 50.0f;
 		  }
 		  else if(rx_byte == 0x12)
 		  {
-			  Speed_target -= 200.0f;
+			  Speed_target -= 50.0f;
 		  }
 
 		  rx_flag = 0;
@@ -342,7 +342,7 @@ void PID_Init(void)
 	Id_PI_struct.Ki = 700.0f;     //Ki = R * omega_c, omega_c一般取开关频率的1/10 ~ 1/20;此处为1000Hz  3299
 	Id_PI_struct.Integral = 0.0f;
 	Id_PI_struct.DownLimitOutput = -200.0f;
-	Id_PI_struct.UpLimitOutput = 20.0f;
+	Id_PI_struct.UpLimitOutput = 200.0f;
 
 	Iq_PI_struct.Kp = 8.0f ;    //TRY:13.19
 	Iq_PI_struct.Ki = 700.0f;    //TRY 3200
@@ -351,11 +351,11 @@ void PID_Init(void)
 	Iq_PI_struct.UpLimitOutput = 200.0f;
 
 
-	Speed_PI_struct.Kp = 0.08f;
-	Speed_PI_struct.Ki = 7.0f;
+	Speed_PI_struct.Kp = 0.05f;
+	Speed_PI_struct.Ki = 10.0f;
 	Speed_PI_struct.Integral = 0.0f;
-	Speed_PI_struct.DownLimitOutput = -7.0f;
-	Speed_PI_struct.UpLimitOutput = 7.0f;
+	Speed_PI_struct.DownLimitOutput = -6.0f;
+	Speed_PI_struct.UpLimitOutput = 6.0f;
 
 }
 
@@ -812,6 +812,7 @@ void From_HFI_To_SMO(void)
 			HTS_param.ALIGNMENT_CNT = 0;
 			//转子极性辨识在此处完成
 			Motor_S = POSITIVE_INJECT;
+			Speed_target = 0.0f;
 		}
 		break;
 	case POSITIVE_INJECT:
