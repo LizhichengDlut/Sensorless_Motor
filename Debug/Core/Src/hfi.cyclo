@@ -1,0 +1,15 @@
+../Core/Inc/main.h:270:21:wrap_0_2pi	3
+../Core/Src/hfi.c:158:6:HFI_Init	1
+../Core/Src/hfi.c:175:6:HFI_process	4
+../Core/Src/hfi.c:208:6:fft32_bin2	2
+../Core/Src/hfi.c:223:6:fft16_bin2	2
+../Core/Src/hfi.c:235:6:fft8_bin2	2
+../Core/Src/hfi.c:247:6:fft32_bin1	2
+../Core/Src/hfi.c:262:6:fft16_bin1	2
+../Core/Src/hfi.c:277:6:fft8_bin1	2
+../Core/Src/hfi.c:289:6:HFI_update	7
+../Core/Src/hfi.c:340:6:HFI_PLL_Init	1
+../Core/Src/hfi.c:352:6:HFI_PLL	1
+../Core/Src/hfi.c:366:6:HD_Init	1
+../Core/Src/hfi.c:395:7:BPF	1
+../Core/Src/hfi.c:403:6:HFI_HD_Update	2

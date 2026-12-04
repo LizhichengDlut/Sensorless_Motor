@@ -1,0 +1,3 @@
+../Core/Inc/main.h:270:21:wrap_0_2pi	3
+../Core/Src/foc_math.c:10:7:angdiff	3
+../Core/Src/foc_math.c:24:7:angle_interp_shortest	1

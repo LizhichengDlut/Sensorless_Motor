@@ -1,0 +1,6 @@
+../Core/Src/communicate.c:22:6:UART_DMA_Send_Buf	2
+../Core/Src/communicate.c:28:6:UART_DMA_PingPong_Send	7
+../Core/Src/communicate.c:49:6:HAL_UART_TxCpltCallback	1
+../Core/Src/communicate.c:71:6:UART_RX_Init	1
+../Core/Src/communicate.c:78:6:HAL_UART_RxCpltCallback	2
+../Core/Src/communicate.c:90:6:UART_DMA_Printf	1

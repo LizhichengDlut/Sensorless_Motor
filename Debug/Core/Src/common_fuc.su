@@ -1,0 +1,14 @@
+../Core/Src/common_fuc.c:15:17:GET_PHASE_CURRENTS	24	static
+../Core/Src/common_fuc.c:44:17:Clarke	40	static
+../Core/Src/common_fuc.c:110:17:Trig_Functions	32	static
+../Core/Src/common_fuc.c:150:17:Park	48	static
+../Core/Src/common_fuc.c:513:17:Rev_Park	48	static
+../Core/Src/common_fuc.c:576:6:PID_S16_Init	24	static
+../Core/Src/common_fuc.c:629:5:PID_Regulator	88	static
+../Core/Src/common_fuc.c:700:6:RevPark_Circle_Limitation	16	static
+../Core/Src/common_fuc.c:736:6:CALC_SVPWM	48	static
+../Core/Src/common_fuc.c:824:6:FOC_Model	8	static
+../Core/Src/common_fuc.c:841:6:limit_volt	40	static
+../Core/Src/common_fuc.c:854:7:PI_Controller	40	static
+../Core/Src/common_fuc.c:876:6:SVPWM	80	static
+../Core/Src/common_fuc.c:995:7:sat	24	static
