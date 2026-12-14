@@ -10,7 +10,7 @@
 
 #include "main.h"
 
-#define HFI_VOLTAGE 6.0f
+#define HFI_VOLTAGE 12.0f
 #define ONE_BY_HFI_VOLTAGE 1.0f / HFI_VOLTAGE
 #define HFI_SAMPLE_POINT 16
 #define HFI_TAB 32 / HFI_SAMPLE_POINT
@@ -63,9 +63,24 @@ typedef struct{
 	float error;
 }HD_t;
 
+typedef struct{
+	HFI_PLL_s PLL;
+	uint8_t Is_Positive;
+	float Vd;
+	float Ialpha;
+	float Ibeta;
+	float Iq;
+	float error;
+	float Valpha;
+	float Vbeta;
+	float theta;
+
+}SW_t;
+
 extern HFI_s HFI_p;
 extern HFI_PLL_s HFI_PLL_p;
 extern HD_t HD_p;
+extern SW_t SW_p;
 
 void HFI_Init(void);
 void HFI_process(float ialpha,float ibeta);
@@ -74,5 +89,7 @@ void HFI_PLL_Init(void);
 void HFI_PLL(HFI_PLL_s* PLL_p, float error, float dt);
 void HD_Init(void);
 void HFI_HD_Update(float Ialpha, float Ibeta, float dt);
+void SW_Init(void);
+void Square_Wave_Injection(float dt);
 
 #endif /* INC_HFI_H_ */

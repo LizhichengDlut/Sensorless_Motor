@@ -12,6 +12,7 @@
 HFI_s HFI_p;
 HFI_PLL_s HFI_PLL_p;
 HD_t HD_p;
+SW_t SW_p;
 
 // sin(2π·k/32), k = 0, 1, ..., 31
 const float sin_32_1[] = {
@@ -386,8 +387,8 @@ void HD_Init(void)
 	HD_p.HFI_PLL_p.HFI_PLL_PI.Kp = 100.0f;  //100  200
 	HD_p.HFI_PLL_p.HFI_PLL_PI.Ki = 1000.0f; //1200  2200
 	HD_p.HFI_PLL_p.HFI_PLL_PI.Integral = 0.0f;
-	HD_p.HFI_PLL_p.HFI_PLL_PI.UpLimitOutput = 1000.0f;
-	HD_p.HFI_PLL_p.HFI_PLL_PI.DownLimitOutput = -1000.0f;
+	HD_p.HFI_PLL_p.HFI_PLL_PI.UpLimitOutput = 20000.0f;
+	HD_p.HFI_PLL_p.HFI_PLL_PI.DownLimitOutput = -20000.0f;
 	HD_p.HFI_PLL_p.StopFre = 0.001f;
 	HD_p.HFI_PLL_p.angle = 0.0f;
 	HD_p.HFI_PLL_p.omega = 0.0f;
@@ -417,7 +418,7 @@ void HFI_HD_Update(float Ialpha, float Ibeta, float dt)
 	HD_p.Valpha = HFI_VOLTAGE * cos_32_1[HD_p.k * HFI_TAB];
 	HD_p.Vbeta = HFI_VOLTAGE * sin_32_1[HD_p.k * HFI_TAB];
 
-	Re = Re + HD_p.alpha * (HD_p.Re - Re);
+	Re = Re + HD_p.alpha * (HD_p.Re - Re);  //One-Order Filter
 	Im = Im + HD_p.alpha * (HD_p.Im - Im);
 
 	HD_p.Re = Re;
@@ -431,6 +432,56 @@ void HFI_HD_Update(float Ialpha, float Ibeta, float dt)
 	HD_p.error = error;
 	HFI_PLL(&HD_p.HFI_PLL_p, error, dt);
 	//TODO：添加进电流闭环中，测算运算时间；转子连续性或初始极性辨识
+}
+
+void SW_Init(void)
+{
+	SW_p.Is_Positive = 0;
+	SW_p.PLL.HFI_PLL_PI.Kp = 60.0f;
+	SW_p.PLL.HFI_PLL_PI.Ki = 50.0f;
+	SW_p.PLL.HFI_PLL_PI.Integral = 0.0f;
+	SW_p.PLL.HFI_PLL_PI.UpLimitOutput = 10000.0f;
+	SW_p.PLL.HFI_PLL_PI.DownLimitOutput = -10000.0f;
+	SW_p.PLL.angle = 0.0f;
+	SW_p.PLL.omega = 0.0f;
+	SW_p.PLL.StopFre = 0.001f;
+	SW_p.Vd = 0.0f;
+	SW_p.Ialpha = 0.0f;
+	SW_p.Ibeta = 0.0f;
+	SW_p.Iq = 0.0f;
+}
+
+void Square_Wave_Injection(float dt)
+{
+	float error = 0.0f;
+	float theta = 0.0f;
+	float s = sinf(SW_p.PLL.angle);
+	float c = cosf(SW_p.PLL.angle);
+	if(SW_p.Is_Positive)  //正半周
+	{
+		SW_p.Valpha = HFI_VOLTAGE * c;
+		SW_p.Vbeta = HFI_VOLTAGE * s;
+
+		error = (SW_p.Ibeta - FOC_param.I.beta) * c -(SW_p.Ialpha - FOC_param.I.alpha) * s;
+		theta = atan2(FOC_param.I.beta - SW_p.Ibeta, FOC_param.I.alpha - SW_p.Ialpha);
+
+	}
+	else if(!SW_p.Is_Positive)
+	{
+		SW_p.Valpha = -HFI_VOLTAGE * c;
+		SW_p.Vbeta = -HFI_VOLTAGE * s;
+
+		error = (FOC_param.I.beta - SW_p.Ibeta) * c -(FOC_param.I.alpha - SW_p.Ialpha) * s;
+		theta = atan2(SW_p.Ibeta - FOC_param.I.beta, SW_p.Ialpha - FOC_param.I.alpha);
+	}
+	SW_p.Ialpha = FOC_param.I.alpha;
+	SW_p.Ibeta = FOC_param.I.beta;
+	SW_p.theta = theta;
+	//TODO:检查error符号构建误差以及解算，alpha轴，beta轴解算的影响
+	SW_p.Is_Positive = !SW_p.Is_Positive;
+//	error = - error;
+	SW_p.error = error;
+	HFI_PLL(&SW_p.PLL, error, dt);
 }
 
 

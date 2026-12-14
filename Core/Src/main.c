@@ -172,6 +172,7 @@ int main(void)
   HFI_Init();
   HFI_PLL_Init();
   HD_Init();
+  SW_Init();
   OPENLOOP_Init();
   HTS_Init();
   UART_RX_Init();
@@ -233,11 +234,11 @@ int main(void)
 		  }
 		  else if(rx_byte == 0x11)
 		  {
-			  Speed_target += 50.0f;
+			  Speed_target += 500.0f;
 		  }
 		  else if(rx_byte == 0x12)
 		  {
-			  Speed_target -= 50.0f;
+			  Speed_target -= 500.0f;
 		  }
 
 		  rx_flag = 0;
@@ -332,8 +333,8 @@ void calculate_offset(void)
 	    }
 //	    ia_offset = ia_offset_sum / count;
 //	    ic_offset = ic_offset_sum / count;
-	    ia_offset = 2800;
-	    ic_offset = 2800;
+	    ia_offset = 2070;
+	    ic_offset = 2070;
 	}
 
 void PID_Init(void)
@@ -341,21 +342,21 @@ void PID_Init(void)
 	Id_PI_struct.Kp = 8.0f ;   //Kp = L * omega_c  6.6
 	Id_PI_struct.Ki = 700.0f;     //Ki = R * omega_c, omega_c一般取开关频率的1/10 ~ 1/20;此处为1000Hz  3299
 	Id_PI_struct.Integral = 0.0f;
-	Id_PI_struct.DownLimitOutput = -200.0f;
-	Id_PI_struct.UpLimitOutput = 200.0f;
+	Id_PI_struct.DownLimitOutput = -300.0f;
+	Id_PI_struct.UpLimitOutput = 300.0f;
 
 	Iq_PI_struct.Kp = 8.0f ;    //TRY:13.19
 	Iq_PI_struct.Ki = 700.0f;    //TRY 3200
 	Iq_PI_struct.Integral = 0.0f;
-	Iq_PI_struct.DownLimitOutput = -200.0f;
-	Iq_PI_struct.UpLimitOutput = 200.0f;
+	Iq_PI_struct.DownLimitOutput = -300.0f;
+	Iq_PI_struct.UpLimitOutput = 300.0f;
 
 
 	Speed_PI_struct.Kp = 0.05f;
 	Speed_PI_struct.Ki = 10.0f;
 	Speed_PI_struct.Integral = 0.0f;
-	Speed_PI_struct.DownLimitOutput = -6.0f;
-	Speed_PI_struct.UpLimitOutput = 6.0f;
+	Speed_PI_struct.DownLimitOutput = -30.0f;
+	Speed_PI_struct.UpLimitOutput = 30.0f;
 
 }
 
@@ -490,6 +491,8 @@ void FOC_Loop(float dt)
 			FOC_param.Uq = 0.0f;
 		}
 
+
+
 		float vmax = Udc * OneDivSqrt3;
 		limit_volt(&FOC_param.Ud, &FOC_param.Uq, vmax);  //圆限幅
 
@@ -509,13 +512,17 @@ void FOC_Loop(float dt)
 //			FOC_param.U.alpha += HFI_p.V_alpha;
 //			FOC_param.U.beta += HFI_p.V_beta;
 //		}
+
 		if(Motor_S == ALIGNMENT || Motor_S == RAMP || Motor_S == STABLIZED)
 		{
 			HFI_HD_Update(FOC_param.I.alpha, FOC_param.I.beta, dt);
 			FOC_param.U.alpha += HD_p.Valpha;
 			FOC_param.U.beta += HD_p.Vbeta;
+//			Square_Wave_Injection(dt);
+//			FOC_param.U.alpha += SW_p.Valpha;
+//			FOC_param.U.beta += SW_p.Vbeta;
+//			FOC_param.Uq = 0.0f;
 		}
-
 
 #endif
 
@@ -791,7 +798,7 @@ void HTS_Init(void)
 	HTS_param.SpeedCNT_MAX = 500;
 	HTS_param.alpha = 0.0f;
 	HTS_param.speed = 0.0f;
-	HTS_param.SpeedAcc = 20;
+	HTS_param.SpeedAcc = 5;
 	HTS_param.IF_POSI = 0;
 	HTS_param.Id_Inject_Ne_MAX = 0.0f;
 	HTS_param.Id_Inject_Po_MAX = 0.0f;
@@ -802,10 +809,21 @@ void From_HFI_To_SMO(void)
 	switch(Motor_S)
 	{
 	case IDLE:
+		i_q_set = 0;
+		i_d_set = 0;
+
+		HTS_Init();  //跳转到IDLE
+		HD_Init();		//清除所有积分
+		SW_Init();
+		FOC_Init();
+		PID_Init();
+		PLL_Init();
+		SMO_Init();
 		break;
 	case ALIGNMENT:
-		i_d_set = 0;
-		i_q_set = 0;
+
+		i_d_set = 0.0f;
+		i_q_set = 0.0f;
 		HTS_param.ALIGNMENT_CNT ++;
 		if(HTS_param.ALIGNMENT_CNT == HTS_param.CLOSELOOP_CNT_MAX)
 		{
@@ -817,6 +835,7 @@ void From_HFI_To_SMO(void)
 		break;
 	case POSITIVE_INJECT:
 		theta_e = HD_p.HFI_PLL_p.angle;
+//		theta_e = 0.0f;
 		HTS_param.INJECT_CNT ++;
 		if(HTS_param.INJECT_CNT == HTS_param.INJECT_CNT_MAX)
 		{
@@ -852,8 +871,10 @@ void From_HFI_To_SMO(void)
 			Motor_S = RAMP;
 		}
 	case RAMP:
-		theta_e = HTS_param.IF_POSI ? HD_p.HFI_PLL_p.angle : HD_p.HFI_PLL_p.angle + pi;
+		theta_e = HTS_param.IF_POSI ? HD_p.HFI_PLL_p.angle : HD_p.HFI_PLL_p.angle + pi;  //探索脉振交叉耦合的补偿
+//		theta_e += 0.7f;  //交叉补偿  TODO：补偿角度
 		theta_e = wrap_0_2pi(theta_e);
+//		theta_e = 0.0f;
 		omega_e = HD_p.HFI_PLL_p.omega;
 		if(HD_p.HFI_PLL_p.omega > 300.0f && PLL_param.Angle_Omega.omega_hat > 300.0f)
 		{
@@ -880,6 +901,7 @@ void From_HFI_To_SMO(void)
 		{
 			HTS_param.alpha += 1.0f / (float)HTS_param.STABLIZED_CNT_MAX;
 			float theta_pll_aligned = HTS_param.IF_POSI ? HD_p.HFI_PLL_p.angle : HD_p.HFI_PLL_p.angle + pi;
+//			theta_pll_aligned += 0.08f * FOC_param.Iq;  //交叉补偿
 			theta_pll_aligned = wrap_0_2pi(theta_pll_aligned);
 			float theta_pll = PLL_param.Angle_Omega.theat_hat;
 			theta_e = angle_interp_shortest(theta_pll_aligned, theta_pll, HTS_param.alpha);
@@ -891,6 +913,7 @@ void From_HFI_To_SMO(void)
 		}
 		break;
 	case CLOSELOOP:
+		i_d_set = 0.0f;
 		theta_e = PLL_param.Angle_Omega.theat_hat;
 		omega_e = PLL_param.Angle_Omega.omega_hat;
 		if(omega_e < 200.0f)
@@ -902,19 +925,14 @@ void From_HFI_To_SMO(void)
 		theta_e = PLL_param.Angle_Omega.theat_hat;
 		omega_e = PLL_param.Angle_Omega.omega_hat;
 		Speed_target = 0.0f;
-		i_q_set = 0;
-		i_d_set = 0;
-		HTS_param.STOP_CNT ++;
-		if(omega_e < 180.0f)
+
+
+		if(omega_e < 100.0f)
+			HTS_param.STOP_CNT ++;
 		if(HTS_param.STOP_CNT == HTS_param.STOP_CNT_MAX)
 		{
+			Motor_S = IDLE;
 			HTS_param.STOP_CNT = 0;
-			HTS_Init();  //跳转到IDLE
-			HD_Init();		//清除所有积分
-			FOC_Init();
-			PID_Init();
-			PLL_Init();
-			SMO_Init();
 		}
 		break;
 	}
@@ -1049,8 +1067,8 @@ void Dynamic_Set_Param(void)
 
 void SendDataInISR(void)
 {
-	ring_buf[ring_wr_ptr].ia_act = (float)HTS_param.IF_POSI;
-	ring_buf[ring_wr_ptr].ia_est = SMO_param.Zeta.E_alpha;
+	ring_buf[ring_wr_ptr].ia_act = FOC_param.I.alpha;
+	ring_buf[ring_wr_ptr].ia_est = FOC_param.Iq;
 	ring_buf[ring_wr_ptr].ib_act = Speed_target;
 	ring_buf[ring_wr_ptr].ib_est = HD_p.HFI_PLL_p.omega;
 	ring_buf[ring_wr_ptr].open_theta = HD_p.HFI_PLL_p.angle;

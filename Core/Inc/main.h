@@ -226,7 +226,7 @@ void Error_Handler(void);
 #define FLY__GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
-#define CURRENT_GAIN 0.01221f  //(3.3/4095) / 66 *1000Vref = 3.3V, 12bit ADC,2^12-1 = 4095, 66mV/A;
+#define CURRENT_GAIN 0.01665f  //(3.3/4095) / 66 *1000Vref = 3.3V, 12bit ADC,2^12-1 = 4095, 66mV/A;
 #define CURRENT_FILTER_ALPHA 0.2f
 //#define Lq 0.000295f
 #define Lq 0.0014f
